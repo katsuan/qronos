@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>くろのす｜記念日・カウントダウン</title>
+<meta name="description" content="くろのす（Qronos）。あと何日？ 今日で何日目？ 記念日までをいつでも確かめられます">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="くろのす（Qronos）">
+<meta property="og:title" content="くろのす｜記念日・カウントダウン">
+<meta property="og:description" content="あと何日？ 今日で何日目？ 記念日までをいつでも確かめられます">
+<meta property="og:url" content="https://katsuan.github.io/qronos/">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:image" content="https://katsuan.github.io/qronos/ogp.png?v=20261025">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="くろのす（Qronos）：記念日まで「あと何日？」今日で何日目？">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f6f3ff">
+<!-- アイコン・ロゴ・OGP は tools/icon.py で作る -->
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="icon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700;800&display=swap" rel="stylesheet">
+<!-- Q キット（確認の窓など。ページの見た目は下の CSS が上書きする） -->
+<link rel="stylesheet" href="https://katsuan.github.io/oqrn/shared/ui.css?v=20261117232934">
+<script src="https://katsuan.github.io/oqrn/shared/ui.js?v=20261117232934" defer></script>
+<link rel="stylesheet" href="style.css?v=202612052241">
+<style>
+  .hero { text-align: center; }
+  .hero .emoji { font-size: 56px; line-height: 1.2; }
+  .hero .from { margin-top: var(--ls-space-xs); font-size: 16px; font-weight: 700; color: var(--ink-soft); }
+
+  .count { align-items: center; text-align: center; }
+  .count .lead { font-size: 20px; font-weight: 700; }
+  .count .big { font-size: 22px; font-weight: 700; line-height: 1.2; }
+  .count .big b {
+    margin: 0 var(--ls-space-s);
+    font-size: 72px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--accent);
+  }
+  .count .today { font-size: 30px; font-weight: 700; color: var(--accent); line-height: 1.4; }
+  .count .date { font-size: 16px; color: var(--ink-soft); white-space: pre-line; }
+
+  .clock { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--ls-space-s); width: 100%; }
+  .clock div { padding: var(--ls-space-s) var(--ls-space-xs); border-radius: var(--radius-md); background: #fff; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.05); }
+  .clock b { display: block; font-size: 26px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .clock span { font-size: 14px; color: var(--ink-soft); }
+
+  .milestone {
+    width: 100%;
+    padding: var(--ls-space-m);
+    border-radius: var(--radius-md);
+    background: color-mix(in srgb, var(--accent) 10%, #fff);
+    font-size: 16px;
+    font-weight: 700;
+  }
+  .milestone small { display: block; font-size: 14px; font-weight: 400; color: var(--ink-soft); }
+
+  .msg { font-size: 18px; font-weight: 700; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+  .empty .brand-mark { margin: 0; }
+
+  /* ボードから開いたときの「ボードに戻る」 */
+  .back-link {
+    justify-self: start;
+    align-self: flex-start;
+    padding: var(--ls-space-s) var(--ls-space-m);
+    border-radius: 99px;
+    background: #fff;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    color: var(--ink);
+    font-size: 15px;
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .calendar-links { display: grid; gap: var(--ls-space-s); }
+  .nw { display: inline-block; white-space: nowrap; }
+  .ics-link { justify-self: center; margin-top: -2px; padding: var(--ls-space-xs) var(--ls-space-s); border: none; background: none; color: var(--ink-soft); font-family: inherit; font-size: 14px; font-weight: 700; text-decoration: underline; cursor: pointer; }
+  .calendar-links .btn { display: grid; gap: 2px; padding: var(--ls-space-m) var(--ls-space-s); font-size: 16px; line-height: 1.35; }
+  .calendar-links .btn span { white-space: nowrap; }
+  .ext-link { display: grid; gap: 2px; margin: var(--ls-space-m) 0; padding: var(--ls-space-m) var(--ls-space-s); text-align: center; text-decoration: none; line-height: 1.35; }
+  .ext-link small { font-size: 12px; font-weight: 700; color: var(--ink-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .calendar-links .btn small { font-size: 13px; font-weight: 700; color: var(--ink-soft); white-space: nowrap; }
+  #suqsuqLink small { white-space: normal; } /* すくすくの説明は長いので、狭い画面では折り返す */
+
+  /* ボード（いくつかの日をまとめて表示）。近い順に1行ずつ */
+  .board-head { display: grid; gap: var(--ls-space-xs); }
+  .board-head .stamp { font-size: 14px; color: var(--ink-soft); }
+  .board-list { display: grid; gap: var(--ls-space-s); margin: 0; padding: 0; list-style: none; }
+  .board-row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--ls-space-m);
+    padding: var(--ls-space-m);
+    border-left: 6px solid var(--row);
+    border-radius: var(--radius-md);
+    background: #fff;
+    box-shadow: var(--shadow);
+    color: inherit;
+    text-decoration: none;
+  }
+  .board-row.is-today, .board-row.is-party { background: color-mix(in srgb, var(--row) 12%, #fff); }
+  .board-emoji { font-size: 30px; line-height: 1; }
+  .board-title { font-size: 17px; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
+  .board-sub { font-size: 13px; color: var(--ink-soft); }
+  .board-note { grid-column: 2 / -1; margin-top: calc(var(--ls-space-xs) * -1); font-size: 13px; font-weight: 700; color: var(--row); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hero .note { margin-top: var(--ls-space-xs); font-size: 17px; font-weight: 700; color: var(--ink-soft); }
+  .board-count { font-size: 20px; font-weight: 700; color: var(--row); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  [hidden] { display: none !important; }
+
+  /* お祝いの紙吹雪 */
+  #confetti { position: fixed; inset: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none; }
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+<main class="wrap">
+  <a id="backToBoard" class="back-link" href="#" hidden></a>
+  <section id="view" hidden>
+    <div class="hero">
+      <div id="emoji" class="emoji"></div>
+      <h1 id="title"></h1>
+      <p id="note" class="note" hidden></p>
+      <p id="from" class="from" hidden></p>
+    </div>
+  </section>
+
+  <section id="board" hidden>
+    <div class="board-head">
+      <span class="ls-icon board-mark" data-icon="list" aria-hidden="true"></span>
+      <h1 id="boardName"></h1>
+      <p id="boardFrom" class="sub" hidden></p>
+    </div>
+  </section>
+  <ul id="boardList" class="board-list" hidden></ul>
+  <!-- リンク（作ったツールから渡されたもの。例：くみあわせの大会の見る人用リンク） -->
+  <a id="extLink" class="btn ghost ext-link" href="#" target="_blank" rel="noopener" hidden><span id="extLinkLabel"></span><small id="extLinkHost"></small></a>
+
+  <section id="countCard" class="card count" hidden>
+    <p id="lead" class="lead"></p>
+    <p id="big" class="big"></p>
+    <p id="today" class="today" hidden></p>
+    <div id="clock" class="clock" hidden>
+      <div><b id="cd">0</b><span>日</span></div>
+      <div><b id="ch">00</b><span>時間</span></div>
+      <div><b id="cm">00</b><span>分</span></div>
+      <div><b id="cs">00</b><span>秒</span></div>
+    </div>
+    <p id="date" class="date"></p>
+    <div id="milestone" class="milestone" hidden></div>
+  </section>
+
+  <section id="calendarCard" class="card" hidden>
+    <div id="calendarLinks" class="calendar-links"></div>
+    <p id="calendarNote" class="note" hidden>Google カレンダーのアプリでは、「毎年」が外れることがあります。保存する前に「繰り返し：毎年」を確かめるか、「ファイルで追加」を使ってね。</p>
+  </section>
+
+  <!-- すくすく（SuQSuQ）へ：子どもの生まれた日なら「生まれて◯日」、出産予定日なら「妊娠◯週」、ほかのはじまりの日なら「◯◯から◯日目」を写真・動画に入れる -->
+  <section id="suqsuqCard" class="card" hidden>
+    <div class="calendar-links">
+      <a id="suqsuqLink" class="btn ghost" href="https://katsuan.github.io/suqsuq/" target="_blank" rel="noopener"><span><span class="ls-icon" data-icon="sprout" aria-hidden="true"></span>すくすくで写真に入れる</span><small id="suqsuqSub"></small></a>
+    </div>
+  </section>
+
+  <section id="msgCard" class="card" hidden>
+    <p id="msg" class="msg"></p>
+  </section>
+
+  <section id="shareCard" class="card" hidden>
+    <a id="lineBtn" class="ls-button is-block line is-oqrn" href="#">カードでおくるん</a>
+    <div class="btn-row">
+      <button id="copyBtn" class="btn ghost" type="button"><span class="ls-icon" data-icon="link" aria-hidden="true"></span>リンクをコピー</button>
+      <a id="editBtn" class="btn ghost" href="create.html"><span class="ls-icon" data-icon="edit" aria-hidden="true"></span>自分でも作る</a>
+    </div>
+    <button id="snapBtn" class="btn ghost" type="button"><span class="ls-icon" data-icon="camera" aria-hidden="true"></span>画像で保存</button>
+    <p class="note">カードで送ると、日付の入ったカードが LINE に届きます。カードのボタンから、いつでもこのページで「あと何日？」を確かめられます。</p>
+  </section>
+
+  <section id="empty" class="card empty" hidden>
+    <img class="brand-mark" src="icon.svg" alt="" width="72" height="72">
+    <h1 class="brand-name">くろのす <span class="brand-en">〜Qronos〜</span></h1>
+    <p class="brand-copy">指折り数えて、大切な日を待とう</p>
+    <p class="sub">誕生日や記念日、旅行の日までを数えるページを作って、カードで送れます。</p>
+    <a class="btn" href="create.html">はじめる</a>
+  </section>
+</main>
+
+<!-- おくるんのカードの入口（LIFF ID とカードの URL は oqrn の shared/oqrn.js に1か所） -->
+<script src="https://katsuan.github.io/oqrn/shared/oqrn.js?v=20261117232934"></script>
+<script src="js/names.js?v=202612052241"></script>
+<script src="js/count.js?v=202612052241"></script>
+<script src="js/link.js?v=202612052241"></script>
+<script src="js/card.js?v=202612052241"></script>
+<script src="js/calendar.js?v=202612052241"></script>
+<script src="js/snapshot.js?v=202612052241"></script>
+<script src="app.js?v=202612052241"></script>
+<!-- 電波がなくても開けるように（sw.js） -->
+<script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});</script>
+</body>
+</html>

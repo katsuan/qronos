@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="ja" data-ls-dark="auto">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>くろのす｜記念日・カウントダウンを作る</title>
+<meta name="description" content="誕生日や記念日、旅行の日までを数えて、送れるページを作ります">
+<meta name="theme-color" content="#f6f3ff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#16151a" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="くろのす（Qronos）">
+<meta property="og:title" content="くろのす｜記念日・カウントダウンを作る">
+<meta property="og:description" content="誕生日や記念日、旅行の日までを数えて、送れるページを作ります">
+<meta property="og:url" content="https://katsuan.github.io/qronos/create.html">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:image" content="https://katsuan.github.io/qronos/ogp.png?v=20261025">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="くろのす（Qronos）：記念日まで「あと何日？」今日で何日目？">
+<meta name="twitter:card" content="summary_large_image">
+<!-- アイコン・ロゴ・OGP は tools/icon.py で作る -->
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="icon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700;800&display=swap" rel="stylesheet">
+<!-- Q キット（おくるんの共通部品）。作るページだけで使う。色は選んだ色（--accent）につなぐ -->
+<link rel="stylesheet" href="https://katsuan.github.io/oqrn/shared/ui.css?v=20261117232934">
+<script src="https://katsuan.github.io/oqrn/shared/ui.js?v=20261117232934" defer></script>
+<link rel="stylesheet" href="style.css?v=202612052241">
+<style>
+  /* Q キットの色と字を、くろのすの色（作る人が選んだ色）と丸ゴシックに */
+  :root {
+    --ls-accent: var(--accent);
+    --ls-accent-strong: color-mix(in srgb, var(--accent) 85%, #000);
+    --ls-accent-soft: color-mix(in srgb, var(--accent) 10%, #fff);
+    --ls-accent-ink: color-mix(in srgb, var(--accent) 70%, #000);
+    --ls-text: var(--ink);
+    --ls-subtext: var(--ink-soft);
+    --ls-line: var(--line);
+    --ls-font: var(--font);
+  }
+  /* 年配の方にも読みやすいよう、ラベルと入力は大きめ（Q キットより大きく） */
+  .ls-label { font-size: 16px; color: var(--ink); }
+  .ls-input { font-size: 17px; border-width: 2px; }
+  textarea.ls-input { min-height: 80px; resize: vertical; }
+  .opt { margin-left: var(--ls-space-xs); font-size: 13px; font-weight: 400; color: var(--ink-soft); white-space: nowrap; }
+  .ls-panel { gap: var(--ls-space-m); padding: var(--ls-space-l) var(--ls-space-m); }
+  /* キャッチコピーはうすい字に（ツールの色はボタンだけに使う） */
+  .ls-brand-copy { color: var(--ink-soft); }
+  /* iOS Safari の日付入力は固有の最小幅を持つためリセットしてはみ出しを防ぐ */
+  input[type=date], input[type=time] {
+    -webkit-appearance: none;
+    appearance: none;
+    display: block;
+    min-width: 0;
+    max-width: 100%;
+    min-height: 50px;
+  }
+  .row { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--ls-space-s); }
+  .row > * { min-width: 0; }
+
+  /* 種類 */
+  .types { display: grid; gap: var(--ls-space-s); }
+  .types label { display: block; margin: 0; font-size: 16px; font-weight: 700; }
+  .types input { position: absolute; opacity: 0; pointer-events: none; }
+  .types span {
+    display: flex;
+    align-items: center;
+    gap: var(--ls-space-s);
+    padding: var(--ls-space-m);
+    border: 2px solid var(--line);
+    border-radius: var(--radius-md);
+    background: #fff;
+    cursor: pointer;
+  }
+  .types span em { font-size: 26px; font-style: normal; }
+  .types span small { display: block; font-size: 13px; font-weight: 400; color: var(--ink-soft); }
+  .types input:checked + span { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, #fff); }
+  .types input:focus-visible + span { outline: 3px solid color-mix(in srgb, var(--accent) 40%, transparent); }
+
+  /* 絵文字・色 */
+  .chips { display: flex; flex-wrap: wrap; gap: var(--ls-space-s); }
+  .chips button {
+    min-width: 44px;
+    height: 44px;
+    border: 2px solid var(--line);
+    border-radius: var(--ls-radius-md);
+    background: #fff;
+    font-size: 22px;
+    cursor: pointer;
+  }
+  .chips button[aria-pressed="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, #fff); }
+  .chips .color { width: 44px; border: 3px solid #fff; border-radius: 99px; box-shadow: 0 0 0 1px var(--line); }
+  .chips .color[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--ink); }
+
+  .preview {
+    padding: var(--ls-space-m);
+    border-radius: var(--radius-md);
+    background: color-mix(in srgb, var(--accent) 10%, #fff);
+    font-weight: 700;
+    text-align: center;
+    white-space: pre-line;
+    word-break: auto-phrase; /* 「あと何日？」を言葉の途中で折らない */
+  }
+  /* ページを作るは大きく（送るボタン ls-button line の大きさは style.css） */
+  .ls-button.make { min-height: 54px; font-size: 18px; font-weight: 700; }
+  .about p { margin: 0; }
+  .err-msg { margin-top: var(--ls-space-s); font-size: 15px; font-weight: 700; color: #d14a6f; }
+  .count { font-size: 13px; color: var(--ink-soft); text-align: right; }
+  .out-block { display: grid; gap: var(--ls-space-s); }
+  .page-msg { padding-top: var(--ls-space-m); border-top: 1px dashed var(--line); }
+  .check-row { display: flex; font-weight: 700; flex-wrap: wrap; align-items: center; gap: var(--ls-space-xs) var(--ls-space-s); margin: calc(var(--ls-space-s) * -1) 0 0; font-size: 15px; }
+  .check-row input { width: 22px; height: 22px; margin: 0; padding: 0; accent-color: var(--accent); }
+  .check-row .opt { flex-basis: 100%; margin: 0 0 0 30px; }
+
+  /* ボードにまとめる日の一覧 */
+  .board-box { display: grid; gap: var(--ls-space-s); padding: var(--ls-space-m); border: 2px dashed var(--line); border-radius: var(--radius-md); }
+  .entry-list { display: grid; gap: var(--ls-space-s); margin: 0; padding: 0; list-style: none; }
+  .entry-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--ls-space-s); }
+  .entry-edit {
+    display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--ls-space-s);
+    padding: var(--ls-space-s); border: 1px solid var(--line); border-left: 5px solid var(--row); border-radius: 10px;
+    background: #fff; color: inherit; font-family: inherit; font-size: 15px; font-weight: 700; text-align: left; cursor: pointer;
+  }
+  .entry-edit em { font-size: 22px; font-style: normal; }
+  .entry-edit small { display: block; font-size: 12px; font-weight: 400; color: var(--ink-soft); }
+  .entry-remove {
+    width: 40px; height: 40px; border: 1px solid var(--line); border-radius: 99px; background: #fff;
+    color: var(--ink-soft); font-size: 16px; cursor: pointer;
+  }
+
+  /* ---- 暗い表示（<html data-ls-dark="auto">。Q キットの色は ui.css が暗くする）。作るページだけ（受け取った人が見るページは明るいまま） ---- */
+  @media (prefers-color-scheme: dark) {
+    :root[data-ls-dark="auto"] {
+      --ink: #ecebf3;
+      --ink-soft: #aba7bd;
+      --line: rgba(255, 255, 255, 0.14);
+      --card: color-mix(in srgb, var(--accent) 6%, #1c1b22);
+      --paper: color-mix(in srgb, var(--accent) 4%, #22212a);
+      background-color: color-mix(in srgb, var(--accent) 6%, #121116);
+    }
+    :root[data-ls-dark="auto"] body { background: color-mix(in srgb, var(--accent) 6%, #121116); }
+    :root[data-ls-dark="auto"] .types span,
+    :root[data-ls-dark="auto"] .chips button,
+    :root[data-ls-dark="auto"] .entry-edit,
+    :root[data-ls-dark="auto"] .entry-remove,
+    :root[data-ls-dark="auto"] .btn.ghost,
+    :root[data-ls-dark="auto"] .snap-card { background: var(--paper); }
+    :root[data-ls-dark="auto"] .preview { background: color-mix(in srgb, var(--accent) 16%, #1c1b22); }
+    :root[data-ls-dark="auto"] .types input:checked + span { background: color-mix(in srgb, var(--accent) 24%, #1c1b22); }
+    :root[data-ls-dark="auto"] .chips button[aria-pressed="true"] { background: color-mix(in srgb, var(--accent) 28%, #1c1b22); }
+    :root[data-ls-dark="auto"] .chips .color { border-color: #1c1b22; }
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <!-- 見出しの行：アイコン＋名前（左）と横長のロゴ（右）。ほかのツール（さくせん盤・キロっく・ひっくり）と同じ形 -->
+  <div class="ls-brand">
+    <h1 class="ls-brand-name"><img class="ls-brand-icon" src="icon.svg" alt="" width="28" height="28">くろのす</h1>
+    <img class="ls-brand-logo" src="logo.svg" alt="Qronos" width="81" height="28">
+  </div>
+  <p class="ls-brand-copy">指折り数えて、大切な日を待とう</p>
+
+  <form id="form" class="ls-panel" novalidate>
+    <div class="ls-field">
+      <span class="ls-label">何を数える？</span>
+      <div id="types" class="types"></div>
+    </div>
+
+    <!-- 入力枠の中の左に絵文字 [⏳ 名前]（Q キットの ls-pickfield。ろくが・さくせん盤・つづくと同じ形）。
+         絵文字を押したとき・名前を入れているあいだは、下に選べる絵文字（種類ごとに8つ）とカスタム（しっぽが絵文字を指す） -->
+    <div class="ls-field">
+      <label class="ls-label" for="title">絵文字と名前</label>
+      <div id="titleField" class="ls-pickfield">
+        <button id="emojiBtn" class="ls-pickfield-btn" type="button" aria-controls="emojis"><span id="emojiNow">⏳</span></button>
+        <input id="title" name="title" maxlength="30" placeholder="例：沖縄旅行" autocomplete="off">
+      </div>
+      <div id="emojis" class="ls-picker" role="radiogroup" aria-label="絵文字" style="--cols: 10" hidden></div>
+    </div>
+
+    <div class="row">
+      <div class="ls-field">
+        <label class="ls-label" for="date">日付</label>
+        <input class="ls-input" id="date" name="date" type="date" required>
+      </div>
+      <div class="ls-field">
+        <label class="ls-label" for="time">時刻<span class="opt">なくてもOK</span></label>
+        <input class="ls-input" id="time" name="time" type="time">
+      </div>
+    </div>
+    <p id="dateErr" class="err-msg" hidden>日付を入れてね</p>
+    <label id="noYearRow" class="check-row" hidden><input id="noYear" type="checkbox"> 年は出さない<span class="opt">年齢や「○回目」を出さない</span></label>
+
+    <div class="ls-field">
+      <label class="ls-label" for="note">この日のひとこと<span class="opt">なくてもOK・15文字まで</span></label>
+      <input class="ls-input" id="note" name="note" maxlength="15" placeholder="例：プレゼント何にする？" autocomplete="off">
+    </div>
+
+    <div class="ls-field">
+      <span class="ls-label">色</span>
+      <div id="colors" class="chips"></div>
+    </div>
+
+    <button id="addEntry" class="ls-button is-block" type="button">＋ もう1つの日を足す</button>
+    <div id="boardBox" class="board-box" hidden>
+      <span class="ls-label">ボードにまとめる日（<span id="entryCount"></span>）</span>
+      <ul id="entryList" class="entry-list"></ul>
+      <div class="ls-field">
+        <label class="ls-label" for="boardName">ボードの名前</label>
+        <input class="ls-input" id="boardName" maxlength="20" placeholder="例：わが家の記念日" autocomplete="off">
+      </div>
+      <p class="note">上に入れている日も、一緒にまとめます。一覧の日を押すと直せます。</p>
+    </div>
+
+    <!-- ひとことは日ごとではなく、ページ（ボード）に1つ。日の入力と分けて最後に置く -->
+    <div class="ls-field page-msg">
+      <label class="ls-label" for="msg">送るときのひとこと<span class="opt">なくてもOK</span></label>
+      <textarea class="ls-input" id="msg" name="msg" maxlength="120" placeholder="例：楽しみだね！"></textarea>
+      <p id="msgCount" class="count"></p>
+      <p id="msgNote" class="note" hidden>ボード全体に1つ、ページの下に出ます。日ごとのひとことは「この日のひとこと」へ。</p>
+    </div>
+
+    <p id="preview" class="preview"></p>
+    <!-- 作れないとき（長すぎるなど）は、作るボタンのすぐ上に赤い文字で -->
+    <p id="makeErr" class="err-msg" role="alert" hidden></p>
+    <button class="ls-button is-primary is-block make" type="submit"><span class="ls-icon" data-icon="wait" aria-hidden="true"></span>ページを作る</button>
+  </form>
+
+  <section id="out" class="ls-panel" hidden>
+    <h2 style="margin:0;font-size:20px">できました</h2>
+    <div class="out-block">
+      <a id="lineBtn" class="ls-button is-block line is-oqrn" href="#">カードでおくるん</a>
+      <button id="copyBtn" class="ls-button is-block" type="button"><span class="ls-icon" data-icon="link" aria-hidden="true"></span>リンクをコピー</button>
+      <a id="openBtn" class="ls-button is-block" href="#"><span class="ls-icon" data-icon="external" aria-hidden="true"></span>開いてみる</a>
+    </div>
+    <p class="note">受け取った人は、カードのボタンからいつでも最新の「あと何日？」を見られます。</p>
+  </section>
+
+  <!-- 「📤 くろのすを紹介する」：おくるんで紹介カードを送る窓口（oqrn/shared/tool-share.js。中身は oqrn/data/hub-links.json） -->
+  <div data-tool-share></div>
+
+  <!-- 名前の由来（時の神 Chronos）。ふだんは閉じておく -->
+  <details class="ls-fold about">
+    <summary><span class="ls-fold-icon ls-icon" data-icon="wait" aria-hidden="true"></span>「くろのす」という名前について</summary>
+    <div class="ls-fold-body">
+    <p>ギリシャ神話で「時」そのものを表す神、<b>クロノス（Chronos）</b>から名付けました。年表を意味する chronology や、正確な時計の chronometer の「chrono」も、この「時」を表すことばから来ています。</p>
+    <p>ゼウスの父である農耕の神<b>クロノス（Kronos）</b>とは呼び名が同じで昔から混同されてきましたが、別の神です。大きな鎌と砂時計を持つ「時の翁」の姿は、この2柱が重ねられて生まれたといわれます。</p>
+    <p>エンジニアにはおなじみの、決まった時刻に処理を動かす Unix の <b>cron</b>（定期実行）も、名前はこの chronos（時）から来ているといわれます。毎年の記念日をくり返し数えるのは、ちょっと cron に似ています。</p>
+    <p>くろのすは、記念日までの「あと何日？」や、はじまりの日からの「今日で何日目？」を見守るツールです。英字の Qronos は、おくるん（OQRN）と同じように頭の音を Q にしたもの。ロゴの Q は Chronos の C を形にしたもの。C の欠けたところに砂時計をはめて「時を測り」、しっぽのクラッカーから輪の中へ紙吹雪がはじけて「その日が待ち遠しい」気持ちを表しています。</p>
+    </div>
+  </details>
+</main>
+
+<!-- おくるんのカードの入口（LIFF ID とカードの URL は oqrn の shared/oqrn.js に1か所） -->
+<script src="https://katsuan.github.io/oqrn/shared/oqrn.js?v=20261117232934"></script>
+<script src="js/names.js?v=202612052241"></script>
+<script src="js/count.js?v=202612052241"></script>
+<script src="js/link.js?v=202612052241"></script>
+<script src="js/card.js?v=202612052241"></script>
+<script src="js/calendar.js?v=202612052241"></script>
+<script src="https://katsuan.github.io/oqrn/shared/tool-share.js?v=20261117232934" data-tool="qronos" defer></script>
+<script src="create.js?v=202612052241"></script>
+<!-- 電波がなくても開けるように（sw.js） -->
+<script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});</script>
+</body>
+</html>

@@ -1,0 +1,99 @@
+/* 記念日・カウントダウン 共通の見た目。色・サイズは :root でまとめて変える */
+:root {
+  --accent: #6c47ff; /* ページを開くと、選んだ色に置き換わる */
+  --bg: #f6f3ff;
+  --ink: #2f2a44;
+  --ink-soft: #5f5a75; /* 年配の方でも読めるよう濃いめ */
+  --line: #e4def3;
+  --card: rgba(255, 255, 255, 0.9);
+  --shadow: 0 10px 30px rgba(70, 50, 130, 0.12);
+  --radius-lg: 24px;
+  --radius-md: 14px;
+  --max-w: 460px;
+  --font: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+/* iPhone・LINE の中のブラウザで、キーボードが出て画面がずれたとき、ページの外（黒）が見えないよう、ページそのものにも背景の色 */
+html { background-color: color-mix(in srgb, var(--accent) 6%, #fff); } /* 本文の背景と同じ色 */
+body {
+  min-height: 100vh;
+  font-family: var(--font);
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--ink);
+  background: color-mix(in srgb, var(--accent) 6%, #fff);
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.wrap {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ls-space-m);
+  max-width: var(--max-w);
+  margin: 0 auto;
+  padding: var(--ls-space-l) var(--ls-space-m) var(--ls-space-xxl);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ls-space-m);
+  padding: var(--ls-space-l) var(--ls-space-m);
+  border-radius: var(--radius-lg);
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+
+h1 { font-size: 26px; font-weight: 700; line-height: 1.35; }
+.sub { font-size: 16px; color: var(--ink-soft); }
+.note { font-size: 14px; color: var(--ink-soft); line-height: 1.7; }
+
+/* 名前（くろのす 〜Qronos〜）。作成ページの上と、表示ページの「はじめる」に出す */
+.brand-mark { display: block; margin: 0 auto; }
+.brand-name { display: flex; align-items: center; gap: var(--ls-space-s); margin: 0; font-size: 20px; font-weight: 700; color: var(--ink); }
+.brand-en { font-size: 13px; letter-spacing: 0.02em; }
+
+/* 名前の由来（たたんだ欄） */
+.about summary { font-size: 15px; font-weight: 700; cursor: pointer; }
+.about p { margin: var(--ls-space-s) 0 0; font-size: 14px; color: var(--ink-soft); line-height: 1.8; }
+a { color: color-mix(in srgb, var(--accent) 80%, #000); }
+
+.btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: var(--ls-space-m);
+  border: none;
+  border-radius: 99px;
+  background: var(--accent);
+  color: #fff;
+  font-family: inherit;
+  font-size: 18px;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+/* 送るボタン：色は Q キットの ls-button line（LINE の緑）。ここでは大きさだけ */
+.ls-button.line { gap: var(--ls-space-xs); flex-wrap: wrap; min-height: 54px; font-size: 18px; font-weight: 700; }
+.btn.ghost { background: #fff; color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); font-size: 16px; }
+.btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--ls-space-s); }
+.btn-row .btn { padding: var(--ls-space-m) var(--ls-space-s); font-size: 15px; white-space: nowrap; }
+
+/* キャッチコピー（見出しの行のすぐ下。おくるんの「つくって、おくるん」と同じ役目）。ツールの色はボタンだけに使うので、うすい字に */
+.brand-copy { margin: 0 0 var(--ls-space-s); color: var(--ink-soft); font-size: 13px; font-weight: 700; line-height: 1.4; letter-spacing: 0.02em; }
+
+/* ボタン・リンクの前の線アイコン（Q キットの .ls-icon）と、字の間 */
+.btn .ls-icon, .ics-link .ls-icon, .back-link .ls-icon, .milestone .ls-icon, .board-count .ls-icon { margin-right: var(--ls-space-s); }
+.board-mark { width: 40px; height: 40px; color: var(--ink-soft); }
+/* 狭い画面（320px など）では、2つ並びのボタンを1つずつに（字がボタンからはみ出さないように） */
+@media (max-width: 359px) {
+  .btn-row { grid-template-columns: 1fr; }
+}
